@@ -541,9 +541,7 @@ const WZ_STEPS = {
     <label class="f">IG 權杖</label><input type="password" id="wzTok" placeholder="EAA…" autocomplete="off">
     <label class="f">IG 帳號編號</label><input type="text" id="wzIgId" inputmode="numeric" placeholder="1784…" autocomplete="off">
     <div style="height:8px"></div><button class="btn pri" data-wz-act="igtok">連接</button>` },
-  ig_hook: { t: "設定 IG 通知", auto: (s) => s.webhookVerifiedAt, b: () => `<ol><li>回到 Meta 同一頁，找到「設定 Webhooks」。</li><li>把下面兩個複製貼上 →「驗證並儲存」。</li><li>下方欄位清單，把 <b>comments</b>、<b>messages</b>、<b>messaging_postbacks</b> 三個都打開。</li><li>回來按「重新訂閱通知」。</li></ol>
-    ${wzCopy("回呼網址", state.settings.callbackUrl)}${wzCopy("驗證權杖", state.settings.verifyToken)}
-    <div style="height:10px"></div><button class="btn" data-wz-act="resub">重新訂閱通知</button>
+  ig_hook: { t: "設定 IG 通知", auto: (s) => s.webhookVerifiedAt, b: () => `<ol><li>回到 Meta 同一頁，往下找「3. 設定 Webhooks」。</li><li>按這裡的「複製」，貼到 Meta 的「回呼網址」：${wzCopy("回呼網址", state.settings.callbackUrl)}</li><li>按這裡的「複製」，貼到 Meta 的「驗證權杖」：${wzCopy("驗證權杖", state.settings.verifyToken)}</li><li>按「驗證並儲存」。旁邊的「將用戶端憑證附加至 Webhook 要求」不用開。</li><li>下方「Webhook 欄位」出現後，把 <b>comments</b>、<b>messages</b>、<b>messaging_postbacks</b> 三個右邊的開關打開（變成「已訂閱」）。</li><li>往上回到「2. 產生存取權杖」，把你 IG 那一列的「Webhook 訂閱」開關打開。</li></ol>
     <p class="muted">Meta 按「驗證並儲存」成功後，這一步會自動打勾。</p>` },
   ig_sec: { t: "貼上兩組應用程式密鑰", auto: (s) => s.hasAppSecret && s.hasIgAppSecret, b: (p, s) => `<ol><li>Meta 同一頁找「Instagram 應用程式密鑰」→「顯示」→ 複製，貼到第一格。</li><li>左邊「應用程式設定 → 基本資料」→「應用程式密鑰」→「顯示」（可能要輸入 FB 密碼）→ 複製，貼到第二格。</li></ol>
     <label class="f">Instagram 應用程式密鑰${s.hasIgAppSecret ? "　✅" : ""}</label><input type="password" id="wzIgSec" placeholder="${s.hasIgAppSecret ? "已設定" : "貼上密鑰"}" autocomplete="off">
