@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>IG 自動回覆後台</title>
+<style>
+:root{--bg:#FBF7F2;--card:#fff;--ink:#3B2F26;--sub:#8A7566;--line:#EADFD3;--acc:#C26A4A;--acc2:#F3E9DE;--ok:#6E8F5E;--warn:#B7832F;--err:#B4513C;--r:18px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+header h1{font-size:19px;margin:0;flex:1}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.muted{color:var(--sub);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;line-height:1;white-space:nowrap}
+a.btn{color:inherit;text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--err);border-color:#f0d3cf}
+.btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.5}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;background:var(--acc2);color:var(--acc)}
+.chip.on{background:#e3f1e6;color:var(--ok)}
+.chip.off{background:#eee;color:#999}
+.chip.pf{height:20px;padding:0 7px;font-size:11px;margin-right:6px;vertical-align:2px;background:#f3e6ee;color:#a0457a}
+.chip.pf.fb{background:#e7eefb;color:#1d5fbf}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fffdf9;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;max-width:220px;height:58px;border:0;background:none;color:var(--sub);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.tabs button.act{color:var(--acc);font-weight:600}
+.tabs svg{width:22px;height:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--acc2);border-radius:14px;padding:8px 10px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:12px;color:var(--sub)}
+.thumbs{display:flex;gap:6px;margin-top:8px;overflow:hidden}
+.thumbs img{width:40px;height:52px;object-fit:cover;border-radius:6px;background:var(--line)}
+label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px}
+input:not([type]),input[type=text],input[type=url],input[type=password],input[type=number],input[type=datetime-local],select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none;min-height:42px}
+select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%238A7566%27 stroke-width=%271.6%27/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px}
+input:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:96px;resize:vertical}
+.count{text-align:right;font-size:12px;color:var(--sub);margin-top:2px}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.sec h3{font-size:15px;margin:0 0 4px}
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;height:34px;border:0;border-radius:999px;background:none;cursor:pointer;line-height:1;font-size:14px}
+.seg button.act{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+.switch{position:relative;width:46px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#ddd;border-radius:999px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--acc)}
+.switch input:checked+span:before{transform:translateX(18px)}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:8px}
+.media button{position:relative;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--line);aspect-ratio:3/4;cursor:pointer}
+.media img{width:100%;height:100%;object-fit:cover;display:block}
+.media button.sel{border-color:var(--acc)}
+.media button.sel:after{content:"✓";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;line-height:1}
+.list-input{display:flex;gap:6px;margin-bottom:6px}
+.sheet-bg{position:fixed;inset:0;background:rgba(40,30,25,.35);z-index:10;display:none}
+.sheet{position:fixed;inset:0;z-index:11;display:none;overflow:auto;background:var(--bg)}
+.sheet .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.sheet-bar{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 0;z-index:2;border-bottom:1px solid var(--line);margin-bottom:8px}
+.sheet-bar h2{flex:1;font-size:17px;margin:0;text-align:center}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fffdf9;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:12}
+.foot .btn{flex:1;max-width:360px}
+.jr .t{color:var(--sub);font-size:12px;white-space:nowrap}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.st{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;background:#f1ece6;color:#b3a89f}
+.st.ok{background:#e3f1e6;color:var(--ok)}
+.jr .muted+.muted{margin-top:6px}
+.er{margin-top:8px;font-size:13px;color:var(--err)}
+.jr{cursor:pointer}
+.jr .more{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.jr.open .more{display:block}
+.jr.open .hint{display:none}
+.hint{margin-top:8px;font-size:12px;color:#b3a89f}
+.dl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;color:var(--sub)}
+.dl.bad{color:var(--err)}
+.ev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ev:last-child{border:0}
+.ev .t{color:var(--sub);font-size:12px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:8px;flex:none;background:var(--sub)}
+.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}.dot.click{background:var(--acc)}
+.copy{display:flex;gap:6px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;word-break:break-all;margin-top:4px}
+.copy code{flex:1}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;display:none;max-width:90vw;text-align:center}
+.empty{text-align:center;padding:40px 10px;color:var(--sub)}
+.preview{background:#efeae3;border-radius:14px;padding:12px;margin-top:8px}
+.bubble{background:#fff;border-radius:16px;padding:10px 12px;white-space:pre-wrap;font-size:14px;max-width:90%}
+.pbtn{display:flex;align-items:center;justify-content:center;background:#fff;border-top:1px solid var(--line);border-radius:0 0 16px 16px;margin-top:-6px;max-width:90%;padding:10px;font-size:14px;color:#3b6fd8;line-height:1}
+.wz{border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-bottom:10px;overflow:hidden}
+.wz-h{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
+.wz-h b{flex:1;font-size:15px}
+.wz-n{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;background:var(--acc2);color:var(--acc)}
+.wz.ok .wz-n{background:#e3f1e6;color:var(--ok)}
+.wz.cur{border-color:var(--acc)}
+.wz-b{padding:0 16px 16px;display:none}
+.wz.open .wz-b{display:block}
+.wz-b ol{margin:0;padding-left:20px}
+.wz-b li{margin:6px 0}
+.tip{background:#fbf3e4;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px;color:#7a5a24}
+.prog{height:6px;background:var(--acc2);border-radius:999px;overflow:hidden;margin:4px 0 14px}
+.prog i{display:block;height:100%;background:var(--acc)}
+.credit{display:block;text-align:center;font-size:12px;color:var(--sub);text-decoration:none}
+#login{max-width:360px;margin:12vh auto;padding:0 20px;text-align:center}
+@media (min-width:900px){.wrap{max-width:820px}.media{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div id="login" hidden>
+  <h1 style="font-size:20px">IG 自動回覆後台</h1>
+  <p class="muted">請輸入管理密碼</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="管理密碼">
+  <div style="height:12px"></div>
+  <button class="btn pri" style="width:100%" id="loginBtn">登入</button>
+  <div style="height:28px"></div><a class="credit" href="https://www.instagram.com/bymissling/" target="_blank" rel="noopener">由 鈴大小姐 @bymissling 製作</a>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header>
+      <img class="avatar" id="av" alt="">
+      <h1 id="title">自動回覆</h1>
+      <button class="btn sm pri" id="newBtn" data-tab-only="rules">＋ 新增</button>
+    </header>
+    <section id="tab-rules"></section>
+    <section id="tab-log" hidden></section>
+    <section id="tab-set" hidden></section>
+  </div>
+  <nav class="tabs">
+    <button data-tab="rules" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/></svg>自動回覆</button>
+    <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>紀錄</button>
+    <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
+  </nav>
+</div>
+
+<div class="sheet" id="wizard">
+  <div class="wrap">
+    <div class="sheet-bar">
+      <button class="btn sm ghost" id="wzBack">返回</button>
+      <h2>設定精靈</h2>
+      <span style="width:64px"></span>
+    </div>
+    <div id="wzBody"></div>
+  </div>
+</div>
+<div class="sheet" id="editor">
+  <div class="wrap">
+    <div class="sheet-bar">
+      <button class="btn sm ghost" id="edCancel">取消</button>
+      <h2 id="edTitle">新增自動回覆</h2>
+      <span style="width:60px"></span>
+    </div>
+    <div id="edBody"></div>
+  </div>
+  <div class="foot">
+    <button class="btn danger" id="edDelete" hidden>刪除</button>
+    <button class="btn pri" id="edSave">儲存</button>
+  </div>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let state = { settings: {}, rules: [] }, mediaBy = { ig: null, fb: null }, tab = "rules", draft = null;
+const plat = () => draft?.platform || "ig";
+const ended = (r) => !!(r.expiry?.enabled && r.expiry.until && Date.now() > Date.parse(r.expiry.until + "T23:59:59+08:00"));
+const platOk = (p) => (p === "fb" ? state.settings.fbConnected : state.settings.connected);
+
+function toast(msg, ms = 2200) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = "none"), ms); }
+async function api(path, opts = {}) {
+  const res = await fetch("/api" + path, { ...opts, headers: { "content-type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== "/login") { showLogin(); throw new Error("請先登入"); }
+  if (!res.ok) throw new Error(data.error || "出了點問題");
+  return data;
+}
+function showLogin() { $("#login").hidden = false; $("#app").hidden = true; }
+$("#loginBtn").onclick = async () => {
+  try { await api("/login", { method: "POST", body: { password: $("#pw").value } }); $("#login").hidden = true; boot(); }
+  catch (e) { toast(e.message); }
+};
+$("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#loginBtn").click(); });
+
+async function boot() {
+  try { state = await api("/state"); } catch { return; }
+  refreshThumbs();
+  $("#app").hidden = false;
+  const s = state.settings;
+  $("#av").src = s.profilePic || ""; $("#av").style.visibility = s.profilePic ? "visible" : "hidden";
+  render();
+  if (!s.connected && !s.fbConnected && !s.wizard?.closed && $("#wizard").style.display !== "block") openWizard();
+}
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
+
+function render() {
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("act", b.dataset.tab === tab));
+  ["rules", "log", "set"].forEach((t) => ($("#tab-" + t).hidden = t !== tab));
+  $("#title").textContent = { rules: "自動回覆", log: "紀錄", set: "設定" }[tab];
+  $("#newBtn").hidden = tab !== "rules";
+  if (tab === "rules") renderRules(); else if (tab === "log") renderLog(); else renderSettings();
+}
+
+// ---------------- rules list
+const n = (st, k, u) => (st[k] ? (u ? st[k].u : st[k].n) : 0);
+function renderRules() {
+  const el = $("#tab-rules"), s = state.settings;
+  let html = "";
+  if ((s.unmappedAds || []).length) html += `<div class="card" style="border-color:var(--acc)"><b>有廣告上的留言還沒對應到貼文</b><div class="muted">到「設定」→「推廣廣告的留言」選是哪一支貼文的廣告，廣告的留言才會自動回覆。</div></div>`;
+  if (!s.connected && !s.fbConnected) html += `<div class="card" style="border-color:#f0d3cf"><b>還沒連接 IG 帳號或 FB 粉專</b><div class="muted">跟著設定精靈一步一步做，連接 IG 帳號或 FB 粉專後，自動回覆就會開始運作。</div><div style="height:8px"></div><button class="btn sm pri" onclick="openWizard()">打開設定精靈</button></div>`;
+  if (!state.rules.length) html += `<div class="empty">還沒有自動回覆<br><br><button class="btn pri" onclick="openEditor()">＋ 新增第一個</button></div>`;
+  for (const r of state.rules) {
+    const st = r.stats || {};
+    const kws = r.match?.mode === "any" ? "任何留言" : (r.match?.keywords || []).join("、");
+    const where = r.media?.mode === "any" ? "所有貼文與 Reels" : `${(r.media?.ids || []).length} 支指定貼文`;
+    const pf = r.platform === "fb" ? `<span class="chip pf fb">FB</span>` : `<span class="chip pf">IG</span>`;
+    const fresh = mediaBy[r.platform || "ig"], cur = (id) => { const m = fresh?.find((x) => x.id === id); return m && (m.thumbnail_url || m.media_url); };
+    const tl = fresh ? (r.media?.ids || []).map((id, i) => cur(id) || r.media.thumbs?.[i]).filter(Boolean) : (r.media?.thumbs || []);
+    const tu = (t) => (typeof t === "string" ? t : t?.url || "");
+    const thumbs = r.media?.mode === "specific" ? tl.map(tu).filter(Boolean).slice(0, 6).map((t) => `<img src="${esc(t)}" alt="" loading="lazy">`).join("") : "";
+    html += `<div class="card" role="button" style="cursor:pointer" onclick="openEditor('${r.id}')">
+      <div class="row"><div class="grow">${s.fbConnected || r.platform === "fb" ? pf : ""}<b>${esc(r.name)}</b><div class="muted">${esc(where)}｜關鍵字：${esc(kws)}</div></div>
+      <span class="chip ${!r.enabled ? "off" : ended(r) ? "off" : "on"}">${!r.enabled ? "已暫停" : ended(r) ? "活動已結束" : r.expiry?.enabled && r.expiry.until ? "到 " + r.expiry.until.slice(5).replace("-", "/") : "運作中"}</span></div>
+      ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
+      <div class="stats"><div class="stat"><b>${n(st, "comment_match")}</b><span>觸發留言</span></div>
+      <div class="stat"><b>${n(st, "link_sent")}</b><span>已送出連結</span></div>
+      <div class="stat"><b>${n(st, "click", true)}</b><span>點擊人數</span></div></div></div>`;
+  }
+  el.innerHTML = html;
+}
+$("#newBtn").onclick = () => openEditor();
+
+// ---------------- editor
+const blankRule = () => ({
+  name: "", enabled: true, platform: (!state.settings.connected && state.settings.fbConnected) ? "fb" : "ig",
+  media: { mode: "specific", ids: [], thumbs: [] },
+  match: { mode: "keywords", keywords: [] },
+  publicReply: { enabled: true, texts: ["私訊你囉，記得到小盒子查看 ❤️", "", ""] },
+  opening: { enabled: true, text: "嗨～謝謝你的留言 ❤️\n\n點下方按鈕，領取資訊～", button: "領取資訊" },
+  followGate: { enabled: true, text: "👉 快先追蹤起來 ✨\n追蹤好了再點下方按鈕，就能領取完整資料囉～", button: "我追蹤好了" },
+  link: { text: "資訊來囉 🌿\n點下方按鈕查看～", buttons: [{ title: "", url: "" }] },
+});
+function openEditor(id) {
+  const r = id ? state.rules.find((x) => x.id === id) : null;
+  draft = JSON.parse(JSON.stringify(r || blankRule()));
+  draft.publicReply.texts = [...draft.publicReply.texts, "", "", ""].slice(0, Math.max(3, draft.publicReply.texts.length));
+  if (!draft.link.buttons?.length) draft.link.buttons = [{ title: "", url: "" }];
+  $("#edTitle").textContent = r ? "編輯自動回覆" : "新增自動回覆";
+  $("#edDelete").hidden = !r;
+  $("#editor").style.display = "block"; document.body.style.overflow = "hidden";
+  $("#editor").scrollTop = 0;
+  renderEditor();
+  if (draft.media.mode === "specific" && !mediaBy[plat()]) loadMedia();
+}
+function closeEditor() { $("#editor").style.display = "none"; document.body.style.overflow = ""; draft = null; if (wzReturn) { wzReturn = false; openWizard(); } }
+$("#edCancel").onclick = closeEditor;
+
+const sw = (path, on) => `<label class="switch"><input type="checkbox" ${on ? "checked" : ""} data-sw="${path}"><span></span></label>`;
+const seg = (path, val, opts) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" data-seg="${path}" data-v="${v}" class="${val === v ? "act" : ""}">${l}</button>`).join("")}</div>`;
+const ta = (path, val, max) => `<textarea data-in="${path}" maxlength="${max}">${esc(val)}</textarea><div class="count"><span data-cnt="${path}">${(val || "").length}</span> / ${max}</div>`;
+const inp = (path, val, ph, type = "text", max = 200) => `<input type="${type}" data-in="${path}" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="${max}">`;
+
+function renderEditor() {
+  const d = draft;
+  let mediaHtml = "";
+  const media = mediaBy[plat()], fb = plat() === "fb";
+  if (d.media.mode === "specific") {
+    if (!platOk(plat())) mediaHtml = `<p class="muted">${fb ? "到「設定」連接粉專後才能選貼文。" : "連接 IG 帳號後才能選貼文。"}</p>`;
+    else if (!media) mediaHtml = `<p class="muted">載入貼文中…</p>`;
+    else mediaHtml = `<div class="media">${media.map((m) => `<button type="button" data-media="${m.id}" class="${d.media.ids.includes(m.id) ? "sel" : ""}" title="${esc((m.caption || "").slice(0, 60))}"><img src="${esc(m.thumbnail_url || m.media_url || "")}" alt="" loading="lazy"></button>`).join("")}</div>`;
+  }
+  $("#edBody").innerHTML = `
+  <div class="card">
+    <div class="row"><div class="grow"><b>啟用</b><div class="muted">關掉就暫停，不會刪除</div></div>${sw("enabled", d.enabled)}</div>
+    <label class="f">名稱（只有你看得到）</label>${inp("name", d.name, "例：嵐山人力車")}
+    ${state.settings.fbConnected || fb ? `<label class="f">用在哪裡</label>${seg("platform", d.platform || "ig", [["ig", "Instagram"], ["fb", "Facebook 粉專"]])}` : ""}
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:15px">當有人留言在</h3>
+    ${seg("media.mode", d.media.mode, [["specific", "指定貼文"], ["any", "所有貼文"]])}
+    ${mediaHtml}
+    <div class="sec"><h3>而且留言內容包含</h3>
+    ${seg("match.mode", d.match.mode, [["keywords", "指定關鍵字"], ["any", "任何文字"]])}
+    ${d.match.mode === "keywords" ? `<label class="f">關鍵字（用逗號分開，大小寫、空格、表情符號都不影響）</label>${inp("match.keywords", d.match.keywords.join("，"), "人力車，嵐山")}` : `<p class="muted">任何留言都會觸發。建議只用在「指定貼文」上。</p>`}</div>
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><h3 style="margin:0;font-size:15px">公開回覆留言</h3><div class="muted">每次隨機挑一句，看起來比較像真人</div></div>${sw("publicReply.enabled", d.publicReply.enabled)}</div>
+    ${d.publicReply.enabled ? d.publicReply.texts.map((t, i) => `<div class="list-input" style="margin-top:8px">${inp("publicReply.texts." + i, t, "第 " + (i + 1) + " 句（可留空）", "text", 300)}</div>`).join("") + `<button type="button" class="btn sm ghost" data-act="addReply">＋ 再加一句</button>` : ""}
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><h3 style="margin:0;font-size:15px">① 開場私訊</h3><div class="muted">對方點按鈕之後，才能繼續傳後面的私訊</div></div>${sw("opening.enabled", d.opening.enabled)}</div>
+    ${d.opening.enabled ? `<label class="f">內容</label>${ta("opening.text", d.opening.text, 640)}<label class="f">按鈕文字（20 字內）</label>${inp("opening.button", d.opening.button, "領取資訊", "text", 20)}` : ""}
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><h3 style="margin:0;font-size:15px">② 先追蹤才給連結</h3><div class="muted">${fb ? "Facebook 沒辦法確認對方有沒有追蹤，這步只是提醒：按下按鈕就會送連結" : "已經追蹤的人會直接跳過這步"}</div></div>${sw("followGate.enabled", d.followGate.enabled)}</div>
+    ${d.followGate.enabled ? `<label class="f">還沒追蹤時傳的內容</label>${ta("followGate.text", d.followGate.text, 640)}<label class="f">按鈕文字（20 字內）</label>${inp("followGate.button", d.followGate.button, "我追蹤好了", "text", 20)}<div class="row" style="margin-top:10px"><div class="grow"><b style="font-size:14px">加一顆「前往主頁」按鈕</b><div class="muted">點了直接跳到你的${fb ? "粉專" : " IG"}主頁追蹤</div></div>${sw("followGate.profile.enabled", d.followGate.profile?.enabled !== false)}</div>${d.followGate.profile?.enabled !== false ? inp("followGate.profile.title", d.followGate.profile?.title, "前往我的主頁", "text", 20) : ""}${fb ? "" : `<label class="f">按了按鈕但還沒追蹤時再傳的內容（可留空）</label><textarea data-in="followGate.retryText" maxlength="640" placeholder="咦～好像還沒確認到你的追蹤耶 👀&#10;&#10;如果剛剛已經追蹤了，可以再點一次下方按鈕試試唷">${esc(d.followGate.retryText || "")}</textarea>`}<label class="f">追蹤完成後、送連結前多傳一句（可留空）</label><textarea data-in="followGate.thanksText" maxlength="640" placeholder="不填就直接送連結">${esc(d.followGate.thanksText || "")}</textarea>` : ""}
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 4px;font-size:15px">③ 最後送出的資訊</h3>
+    <label class="f">內容</label>${ta("link.text", d.link.text, 640)}
+    <label class="f">連結按鈕（最多 3 個，可留空只傳文字）</label>
+    ${d.link.buttons.map((b, i) => `<div class="card" style="padding:10px;margin-bottom:8px;background:var(--bg)">${inp("link.buttons." + i + ".title", b.title, "按鈕文字，例：查看訂位", "text", 20)}<div style="height:6px"></div>${inp("link.buttons." + i + ".url", b.url, "https://", "url", 1000)}</div>`).join("")}
+    ${d.link.buttons.length < 3 ? `<button type="button" class="btn sm ghost" data-act="addBtn">＋ 再加一個按鈕</button>` : ""}
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><h3 style="margin:0;font-size:15px">活動期限</h3><div class="muted">${d.expiry?.enabled ? "過了最後一天，所有人都只會收到下面這則私訊" : "折扣有期限的話打開，過期會自動改傳「活動已結束」"}</div></div>${sw("expiry.enabled", !!d.expiry?.enabled)}</div>
+    ${d.expiry?.enabled ? `<label class="f">活動最後一天（台灣時間當天 23:59 結束）</label>${inp("expiry.until", d.expiry.until || "", "", "date", 10)}
+    <label class="f">結束後傳的內容</label>${ta("expiry.text", d.expiry.text || "", 640)}
+    ${d.link.buttons.some((b) => b.title && b.url) ? `<label class="f">結束後還要附的按鈕</label>${d.link.buttons.map((b, i) => b.title && b.url ? `<label class="row" style="gap:8px;margin:6px 0;cursor:pointer"><input type="checkbox" data-keep="${i}" ${(d.expiry.keep || []).includes(i) ? "checked" : ""}><span>${esc(b.title)}</span></label>` : "").join("")}` : ""}` : ""}
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 4px;font-size:15px">私訊預覽</h3>
+    <div class="preview">${previewHtml()}</div>
+  </div>`;
+}
+function previewHtml() {
+  const d = draft, out = [];
+  const b = (text, btns) => `<div class="bubble">${esc(text)}</div>${btns.map((x) => `<div class="pbtn">${esc(x)}</div>`).join("")}<div style="height:10px"></div>`;
+  if (d.opening.enabled) out.push(b(d.opening.text, [d.opening.button]));
+  if (d.followGate.enabled) out.push(`<div class="muted" style="margin:4px 0">（還沒追蹤的人會看到）</div>` + b(d.followGate.text, [...(d.followGate.profile?.enabled !== false ? ["🔗 " + (d.followGate.profile?.title || "前往我的主頁")] : []), d.followGate.button]));
+  out.push(b(d.link.text, d.link.buttons.filter((x) => x.title).map((x) => x.title)));
+  if (d.expiry?.enabled) out.push(`<div class="muted" style="margin:4px 0">（活動結束後，所有人只會收到）</div>` + b(d.expiry.text || "", (d.expiry.keep || []).map((i) => d.link.buttons[i]?.title).filter(Boolean)));
+  return out.join("");
+}
+function setPath(obj, path, v) { const k = path.split("."); let o = obj; while (k.length > 1) { const p = k.shift(); o = o[p] ??= {}; } o[k[0]] = v; }
+function getPath(obj, path) { return path.split(".").reduce((o, k) => o?.[k], obj); }
+$("#edBody").addEventListener("input", (e) => {
+  const p = e.target.dataset.in; if (!p) return;
+  if (p === "match.keywords") draft.match.keywords = e.target.value.split(/[,，、]/).map((s) => s.trim()).filter(Boolean);
+  else setPath(draft, p, e.target.value);
+  const c = document.querySelector(`[data-cnt="${p}"]`); if (c) c.textContent = e.target.value.length;
+  const pv = $(".preview"); if (pv) pv.innerHTML = previewHtml();
+});
+$("#edBody").addEventListener("change", (e) => {
+  if (e.target.dataset.keep != null) {
+    const i = Number(e.target.dataset.keep), k = new Set(draft.expiry.keep || []);
+    e.target.checked ? k.add(i) : k.delete(i); draft.expiry.keep = [...k].sort(); return;
+  }
+  const p = e.target.dataset.sw; if (!p) return;
+  if (p === "expiry.enabled" && !draft.expiry) draft.expiry = {};
+  if (p === "expiry.enabled" && e.target.checked && !draft.expiry.text) draft.expiry = { until: "", keep: [], ...draft.expiry, text: "這次的活動已經結束囉，謝謝你的支持 ❤️" };
+  setPath(draft, p, e.target.checked); renderEditor();
+});
+$("#edBody").addEventListener("click", (e) => {
+  const sg = e.target.closest("[data-seg]");
+  if (sg) {
+    if (sg.dataset.seg === "platform" && sg.dataset.v !== plat()) { draft.media.ids = []; draft.media.thumbs = []; }
+    setPath(draft, sg.dataset.seg, sg.dataset.v); renderEditor();
+    if (draft.media.mode === "specific" && !mediaBy[plat()]) loadMedia();
+    return;
+  }
+  const m = e.target.closest("[data-media]");
+  if (m) {
+    const id = m.dataset.media, ids = draft.media.ids, i = ids.indexOf(id);
+    if (i >= 0) ids.splice(i, 1); else ids.push(id);
+    m.classList.toggle("sel", i < 0); return;
+  }
+  const a = e.target.closest("[data-act]");
+  if (a?.dataset.act === "addReply") { draft.publicReply.texts.push(""); renderEditor(); }
+  if (a?.dataset.act === "addBtn") { draft.link.buttons.push({ title: "", url: "" }); renderEditor(); }
+});
+// Instagram/Facebook image links expire, so the rule list uses fresh ones from the media list
+async function refreshThumbs() {
+  for (const p of ["ig", "fb"]) {
+    if (mediaBy[p] || !platOk(p) || !state.rules.some((r) => (r.platform || "ig") === p && r.media?.mode === "specific")) continue;
+    try { mediaBy[p] = (await api("/media?platform=" + p)).media; } catch { continue; }
+    if (tab === "rules" && !draft) render();
+  }
+}
+async function loadMedia() {
+  const p = plat();
+  if (!platOk(p)) return;
+  try { mediaBy[p] = (await api("/media?platform=" + p)).media; } catch (e) { mediaBy[p] = []; toast("讀取貼文失敗：" + e.message); }
+  if (draft) renderEditor();
+}
+$("#edSave").onclick = async () => {
+  const d = JSON.parse(JSON.stringify(draft));
+  d.publicReply.texts = d.publicReply.texts.map((s) => s.trim()).filter(Boolean);
+  d.link.buttons = d.link.buttons.filter((b) => b.title.trim() || b.url.trim());
+  const media = mediaBy[d.platform || "ig"];
+  if (d.media.mode === "specific" && media) d.media.thumbs = d.media.ids.map((id) => { const m = media.find((x) => x.id === id); return m ? m.thumbnail_url || m.media_url : ""; }).filter(Boolean);
+  $("#edSave").disabled = true;
+  try { await api("/rules", { method: "POST", body: d }); closeEditor(); toast("已儲存"); state = await api("/state"); render(); }
+  catch (e) { toast(e.message, 3000); }
+  $("#edSave").disabled = false;
+};
+$("#edDelete").onclick = async () => {
+  if (!confirm("確定要刪除這個自動回覆？（紀錄會保留）")) return;
+  await api("/rules/" + draft.id, { method: "DELETE" }); closeEditor(); toast("已刪除"); state = await api("/state"); render();
+};
+
+// ---------------- log
+// One card per person per rule: which step they reached. Speed lines stay hidden; errors show in red.
+async function renderLog() {
+  const el = $("#tab-log"); el.innerHTML = `<div class="empty">載入中…</div>`;
+  try {
+    const { events } = await api("/events?limit=300");
+    const rules = Object.fromEntries(state.rules.map((r) => [r.id, r]));
+    const groups = new Map(), loose = [];
+    const timingNoUser = [];
+    for (const e of events) {
+      if (!e.ig_user) { if (e.type === "error") loose.push(e); else if (e.type === "timing") timingNoUser.push(e); continue; }
+      const k = e.rule_id + "|" + e.ig_user;
+      if (!groups.has(k)) groups.set(k, { rule: e.rule_id, user: e.ig_user, name: null, ts: e.ts, ev: [] });
+      const g = groups.get(k);
+      g.ev.push(e); g.name = g.name || e.username; g.ts = Math.max(g.ts, e.ts);
+    }
+    // older speed lines were saved without the person: attach them to the comment just before them
+    for (const t of timingNoUser) {
+      let best = null;
+      for (const g of groups.values()) for (const e of g.ev) if (e.type === "comment_match" && e.rule_id === t.rule_id && e.ts <= t.ts && t.ts - e.ts < 60000 && (!best || e.ts > best.e.ts)) best = { g, e };
+      if (best) best.g.ev.push(t);
+    }
+    const LBL = { ended_sent: "送出活動結束", comment_match: "留言觸發", public_reply: "公開回覆", opening_dm: "送出開場私訊", follow_ask: "請對方追蹤", link_sent: "送出連結", click: "點了連結", error: "錯誤", timing: "速度" };
+    const fmtS = (ts) => new Date(ts).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const fmt = (ts) => new Date(ts).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const cards = [...groups.values()].map((g) => {
+      const r = rules[g.rule] || {}, has = (t) => g.ev.some((e) => e.type === t);
+      const cm = g.ev.filter((e) => e.type === "comment_match").map((e) => String(e.detail || "").split("｜").pop());
+      const clicks = [...new Set(g.ev.filter((e) => e.type === "click").map((e) => e.detail).filter(Boolean))];
+      const detail = [...g.ev].sort((a, b) => a.ts - b.ts).map((e) => `<div class="dl ${e.type === "error" ? "bad" : ""}"><span>${LBL[e.type] || e.type}${e.detail ? "｜" + esc(e.detail) : ""}</span><span class="t">${fmtS(e.ts)}</span></div>`).join("");
+      const steps = [["留言", has("comment_match")], ["私訊", has("opening_dm") || has("follow_ask") || has("link_sent") || has("ended_sent")]];
+      if (r.followGate?.enabled) steps.push(["追蹤", has("link_sent")]);
+      steps.push(["連結", has("link_sent")], ["點擊", clicks.length > 0]);
+      if (has("ended_sent") && !has("link_sent")) steps.splice(1, steps.length, ["私訊：活動已結束", true]);
+      const errs = g.ev.filter((e) => e.type === "error");
+      const pf = r.platform === "fb" ? "FB" : "IG";
+      return { ts: g.ts, html: `<div class="card jr" role="button" tabindex="0" onclick="this.classList.toggle('open')">
+        <div class="row"><b class="grow">${esc(g.name || "（沒有名字）")}</b><span class="t">${fmt(g.ts)}</span></div>
+        <div class="muted">${pf} ${esc(r.name || "已刪除的規則")}${cm.length ? `｜留言「${esc(cm[0])}」` : ""}</div>
+        <div class="steps">${steps.map(([l, ok]) => `<span class="st ${ok ? "ok" : ""}">${l}${ok ? " ✓" : ""}</span>`).join("")}</div>
+        ${clicks.length ? `<div class="muted">點了：${clicks.map(esc).join("、")}</div>` : ""}
+        ${errs.map((e) => `<div class="er">${esc(e.detail || "錯誤")}</div>`).join("")}
+        <div class="more">${detail}</div><div class="hint">點一下看細節</div></div>` };
+    });
+    for (const e of loose) cards.push({ ts: e.ts, html: `<div class="card jr"><div class="row"><b class="grow" style="color:var(--err)">錯誤</b><span class="t">${fmt(e.ts)}</span></div><div class="er">${esc((rules[e.rule_id]?.name ? rules[e.rule_id].name + "｜" : "") + (e.detail || ""))}</div></div>` });
+    cards.sort((a, b) => b.ts - a.ts);
+    el.innerHTML = cards.length ? cards.map((c) => c.html).join("") : `<div class="empty">還沒有紀錄</div>`;
+  } catch (e) { el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+// ---------------- settings
+function renderSettings() {
+  const s = state.settings, el = $("#tab-set");
+  const d = (ts) => (ts ? new Date(ts).toLocaleString("zh-TW") : "—");
+  el.innerHTML = `
+  <div class="card row"><div class="grow"><b>設定精靈</b><div class="muted">一步一步帶你接上 IG 或 FB 粉專</div></div><button class="btn sm" onclick="openWizard()">打開</button></div>
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:15px">IG 帳號（選用）</h3>
+    ${s.connected ? `<div class="row"><img class="avatar" src="${esc(s.profilePic || "")}" alt=""><div class="grow"><b>@${esc(s.igUsername)}</b><div class="muted">${s.unified ? "權杖永不過期" : `權杖更新：${d(s.tokenRefreshedAt || s.tokenSavedAt)}（每週自動延長）`}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted">還沒連接</p>`}
+    <label class="f">${s.connected ? "換一組" : "貼上"}存取權杖（Meta 後台 Instagram 那頁「產生存取權杖」那串，IGAA 開頭）</label>
+    <input type="password" id="tok" placeholder="IGAA…" autocomplete="off">
+    <label class="f">IG 帳號編號（可留空）</label>
+    <input type="text" id="igid" inputmode="numeric" placeholder="${esc(s.igUserId || "1784…")}" autocomplete="off">
+    <div style="height:8px"></div>
+    <div class="row"><button class="btn pri" id="saveTok">連接</button>${s.connected ? `<button class="btn sm" id="resub">重新訂閱通知</button>${s.unified ? "" : `<button class="btn sm" id="refTok">立即延長權杖</button>`}` : ""}</div>
+  </div>
+  <div class="card" id="adCard">
+    <h3 style="margin:0 0 6px;font-size:15px">推廣廣告的留言</h3>
+    <div class="muted">貼文有下廣告或加強推廣時，Meta 會把廣告上的留言當成另一篇貼文。有人在廣告上留言後，這裡會出現，選它是哪一支貼文的廣告就好，之後廣告的留言也會照那支貼文的設定自動回覆。</div>
+    ${(s.unmappedAds || []).length ? (s.unmappedAds || []).map((a) => `<div class="sec" style="margin-top:12px;padding-top:12px"><b style="font-size:14px">新的廣告留言來源</b><div class="muted">第一次收到：${d(a.ts)}</div><div class="row" style="margin-top:8px"><select class="grow adSel" data-ad="${esc(a.id)}"><option value="">${mediaBy.ig ? "這是哪一支貼文的廣告？" : "讀取中…"}</option>${(mediaBy.ig || []).map((m) => `<option value="${esc(m.id)}">${esc(new Date(m.timestamp).toLocaleDateString("zh-TW"))}｜${esc((m.caption || "（沒有文字）").replace(/\s+/g, " ").slice(0, 24))}</option>`).join("")}</select><button class="btn pri adGo" data-ad="${esc(a.id)}">對應</button></div></div>`).join("") : `<p class="muted" style="margin:10px 0 0">${Object.values(s.adMap || {}).flat().length ? `✅ 已對應 ${Object.values(s.adMap || {}).flat().length} 個廣告，目前沒有待處理的。` : "目前沒有待處理的廣告。"}</p>`}
+  </div>
+  <div class="card" id="fbCard">
+    <h3 style="margin:0 0 6px;font-size:15px">Facebook 粉專（選用）</h3>
+    ${s.fbConnected ? `<div class="row"><img class="avatar" src="${esc(s.fbPic || "")}" alt="" onerror="this.style.visibility='hidden'"><div class="grow"><b>${esc(s.fbPageName)}</b><div class="muted">粉專編號 ${esc(s.fbPageId)}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted" style="margin:0">要讓 FB 粉專自動回覆時才需要。照「FB 粉專設定說明書」取得粉專權杖後貼在這裡。</p>`}
+    <label class="f">粉專權杖（Meta 後台「Messenger API 設定」粉專那列按「產生」，EAA 開頭）</label>
+    <input type="password" id="fbtok" placeholder="EAA…" autocomplete="off">
+    <label class="f">粉專編號（只有一個粉專可留空）</label>
+    <input type="text" id="fbid" inputmode="numeric" placeholder="${esc(s.fbPageId || "可留空")}" autocomplete="off">
+    <div style="height:8px"></div>
+    <div class="row"><button class="btn pri" id="fbConnect">${s.fbConnected ? "重新連接" : "連接粉專"}</button>${s.fbConnected ? `<button class="btn sm ghost" id="fbOff">中斷連接</button>` : ""}</div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:15px">Webhook（填到 Meta 後台）</h3>
+    <label class="f">回呼網址</label><div class="copy"><code>${esc(s.callbackUrl)}</code><button class="btn sm" data-copy="${esc(s.callbackUrl)}">複製</button></div>
+    <label class="f">驗證權杖</label><div class="copy"><code>${esc(s.verifyToken)}</code><button class="btn sm" data-copy="${esc(s.verifyToken)}">複製</button></div>
+    <p class="muted">最近一次收到通知：${d(s.lastWebhookAt)}</p>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:15px">應用程式密鑰</h3>
+    <p class="muted" style="margin:0">用來確認通知真的來自 Meta。兩個都貼最保險。</p>
+    <label class="f">Meta 應用程式密鑰（左邊「應用程式設定 → 基本資料」）${s.hasAppSecret ? "　✅ 已設定" : ""}</label>
+    <input type="password" id="sec" placeholder="${s.hasAppSecret ? "已設定，要更換才填" : "貼上密鑰"}" autocomplete="off">
+    <label class="f">Instagram 應用程式密鑰（Instagram「API 設定」那頁）${s.hasIgAppSecret ? "　✅ 已設定" : ""}</label>
+    <input type="password" id="igsec" placeholder="${s.hasIgAppSecret ? "已設定，要更換才填" : "貼上密鑰"}" autocomplete="off">
+    <div style="height:8px"></div><button class="btn" id="saveSec">儲存密鑰</button>
+  </div>
+  <div class="card row"><div class="grow muted">隱私權說明頁（送審要用）</div><a class="btn sm" href="/privacy" target="_blank">打開</a></div>
+  <div style="text-align:center"><button class="btn ghost sm" id="logout">登出</button><div style="height:14px"></div><a class="credit" href="https://www.instagram.com/bymissling/" target="_blank" rel="noopener">由 鈴大小姐 @bymissling 製作</a></div>`;
+  document.querySelectorAll(".adGo").forEach((b) => b.onclick = async () => {
+    const sel = document.querySelector(`.adSel[data-ad="${b.dataset.ad}"]`);
+    if (!sel.value) return toast("請先選是哪一支貼文");
+    b.disabled = true;
+    try { await api("/map-ad", { method: "POST", body: { adId: b.dataset.ad, mediaId: sel.value } }); toast("已對應，廣告的留言也會自動回覆了", 3000); state = await api("/state"); renderSettings(); }
+    catch (e) { toast(e.message, 4000); b.disabled = false; }
+  });
+  $("#saveTok").onclick = async () => {
+    const token = $("#tok").value.trim(); if (!token) return toast("請先貼上權杖");
+    try { const r = await api("/settings", { method: "POST", body: { token, igUserId: $("#igid").value.trim() } }); toast(r.account?.subscribed ? `已連接 @${r.account.username}` : `已連接，但訂閱通知失敗：${r.account?.subErr}`, 3500); state = await api("/state"); boot(); }
+    catch (e) { toast(e.message, 4000); }
+  };
+  $("#fbConnect") && ($("#fbConnect").onclick = async () => {
+    const b = $("#fbConnect"); b.disabled = true;
+    try { const r = await api("/fb-connect", { method: "POST", body: { token: $("#fbtok").value.trim(), pageId: $("#fbid").value.trim() } }); toast(r.page?.subscribed ? `已連接 ${r.page.name}` : `已連接，但訂閱通知失敗：${r.page?.subErr}`, 4000); mediaBy.fb = null; state = await api("/state"); render(); }
+    catch (e) { toast(e.message, 6000); }
+    b.disabled = false;
+  });
+  $("#fbOff") && ($("#fbOff").onclick = async () => { if (!confirm("中斷後 FB 的自動回覆會停止，確定？")) return; await api("/fb-disconnect", { method: "POST" }); state = await api("/state"); render(); });
+  $("#saveSec").onclick = async () => {
+    const appSecret = $("#sec").value.trim(), igAppSecret = $("#igsec").value.trim(); if (!appSecret && !igAppSecret) return toast("請先貼上密鑰");
+    try { await api("/settings", { method: "POST", body: { appSecret, igAppSecret } }); toast("已儲存"); state = await api("/state"); render(); } catch (e) { toast(e.message); }
+  };
+  $("#resub") && ($("#resub").onclick = async () => { try { await api("/resubscribe", { method: "POST" }); toast("已重新訂閱"); } catch (e) { toast(e.message, 4000); } });
+  $("#refTok") && ($("#refTok").onclick = async () => { try { await api("/refresh-token", { method: "POST" }); toast("已延長"); state = await api("/state"); render(); } catch (e) { toast(e.message, 4000); } });
+  $("#logout").onclick = async () => { await api("/logout", { method: "POST" }); showLogin(); };
+  el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = () => copyText(b.dataset.copy)));
+}
+
+// ---------------- setup wizard
+const wzLink = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const WZ_BIZ = `<div class="tip">跳出「驗證你的商家」：直接關掉或按「稍後／略過」，不用上傳任何文件。問到「商家組合」時，選「我還不想連結商家組合」。</div>`;
+const wzCopy = (label, v) => `<label class="f">${label}</label><div class="copy"><code>${esc(v)}</code><button class="btn sm" data-copy="${esc(v)}">複製</button></div>`;
+const WZ_STEPS = {
+  ig_msg: { t: "手機 IG 打開「允許存取訊息」", b: () => `<ol><li>手機打開 IG → 個人檔案 → 右上「☰」。</li><li>「訊息和限時動態回覆」→「訊息控制項」→ 打開「允許存取訊息」。</li><li>順便確認帳號是<b>公開</b>的<b>專業帳號</b>（創作者或商家）。</li></ol>` },
+  app: { t: "建立 Meta 應用程式", b: (p) => `<ol><li>打開 ${wzLink("https://developers.facebook.com/apps", "Meta 開發者後台")}，用你的 Facebook 帳號登入。</li><li>按「建立應用程式」，名稱隨意，例如「我的自動回覆」。</li><li>使用案例選「${p === "fb" ? "透過 Messenger 與顧客互動" : "管理 Instagram 的訊息和內容"}」。</li><li>一路按下一步，直到建立完成。</li></ol>${WZ_BIZ}` },
+  ig_tok: { t: "連接 IG 帳號", auto: (s) => s.connected, b: (p, s) => `<ol><li>應用程式首頁 →「使用案例」→ Instagram 那格按「自訂」→「使用 Instagram 登入的 API 設定」。</li><li>「產生存取權杖」→「新增帳號」→ 登入你的 IG，全部允許。</li><li>帳號旁按「產生權杖」→ 勾「我了解」→ 複製那串 IGAA 開頭的文字，貼到下面。</li></ol>
+    <div class="tip">出現「帳號沒有這個 App 的角色」：左邊「應用程式角色 → 角色」，把你的 IG 帳號加為「Instagram 測試人員」；再到 IG「設定 → 應用程式和網站 → 測試人員邀請」按接受，回來重新「新增帳號」。</div>
+    ${s.connected ? `<p><span class="chip on">已連接 @${esc(s.igUsername)}</span></p>` : ""}
+    <label class="f">IG 權杖</label><input type="password" id="wzTok" placeholder="IGAA…" autocomplete="off">
+    <div style="height:8px"></div><button class="btn pri" data-wz-act="igtok">連接</button>` },
+  ig_hook: { t: "設定 IG 通知", auto: (s) => s.webhookVerifiedAt, b: () => `<ol><li>回到 Meta 同一頁，找到「設定 Webhooks」。</li><li>把下面兩個複製貼上 →「驗證並儲存」。</li><li>下方欄位清單，把 <b>comments</b>、<b>messages</b>、<b>messaging_postbacks</b> 三個都打開。</li><li>回來按「重新訂閱通知」。</li></ol>
+    ${wzCopy("回呼網址", state.settings.callbackUrl)}${wzCopy("驗證權杖", state.settings.verifyToken)}
+    <div style="height:10px"></div><button class="btn" data-wz-act="resub">重新訂閱通知</button>
+    <p class="muted">Meta 按「驗證並儲存」成功後，這一步會自動打勾。</p>` },
+  ig_sec: { t: "貼上兩組應用程式密鑰", auto: (s) => s.hasAppSecret && s.hasIgAppSecret, b: (p, s) => `<ol><li>Meta 同一頁找「Instagram 應用程式密鑰」→「顯示」→ 複製，貼到第一格。</li><li>左邊「應用程式設定 → 基本資料」→「應用程式密鑰」→「顯示」（可能要輸入 FB 密碼）→ 複製，貼到第二格。</li></ol>
+    <label class="f">Instagram 應用程式密鑰${s.hasIgAppSecret ? "　✅" : ""}</label><input type="password" id="wzIgSec" placeholder="${s.hasIgAppSecret ? "已設定" : "貼上密鑰"}" autocomplete="off">
+    <label class="f">Meta 應用程式密鑰${s.hasAppSecret ? "　✅" : ""}</label><input type="password" id="wzSec" placeholder="${s.hasAppSecret ? "已設定" : "貼上密鑰"}" autocomplete="off">
+    <div style="height:8px"></div><button class="btn pri" data-wz-act="sec">儲存密鑰</button>` },
+  fb_case: { t: "加入粉專的使用案例", b: () => `<ol><li>應用程式首頁 →「使用案例」→「新增使用案例」，加入「透過 Messenger 與顧客互動」和「管理粉絲專頁的所有內容」（已經有的就跳過）。</li><li>「管理粉絲專頁的所有內容」→「自訂」→「權限和功能」，這五個都按「新增」：<b>pages_show_list</b>、<b>pages_read_engagement</b>、<b>pages_manage_metadata</b>、<b>pages_manage_engagement</b>、<b>pages_read_user_content</b>。</li></ol>${WZ_BIZ}` },
+  fb_hook: { t: "設定粉專通知並連結粉專", b: () => `<ol><li>「透過 Messenger 與顧客互動」→「自訂」→「Messenger API 設定」。</li><li>「設定 Webhooks」：把下面兩個複製貼上 →「驗證並儲存」。</li><li>「產生存取權杖」→「連結」→ 勾你的粉專，一路繼續到已連結。</li><li>粉專那一列按「新增訂閱」，勾 <b>feed</b>、<b>messages</b>、<b>messaging_postbacks</b> → 儲存。</li></ol>
+    ${wzCopy("回呼網址", state.settings.callbackUrl)}${wzCopy("驗證權杖", state.settings.verifyToken)}` },
+  fb_perm: { t: "補齊粉專權限", b: () => `<ol><li>打開 ${wzLink("https://developers.facebook.com/tools/explorer/", "Graph API 測試工具")}，右邊「Meta 應用程式」選你的應用程式，「用戶或粉絲專頁」選「用戶權杖」。</li><li>「權限」欄一個一個打字、從選單點選，加到這六個：<b>pages_show_list</b>、<b>pages_messaging</b>、<b>pages_read_engagement</b>、<b>pages_manage_metadata</b>、<b>pages_manage_engagement</b>、<b>pages_read_user_content</b>。</li><li>按「Generate Access Token」→「編輯設定」→ 勾你的粉專 → 一路繼續、儲存。</li></ol>
+    <div class="tip">沒做這步，下一步連接粉專時會說「訂閱通知失敗」。</div>` },
+  fb_tok: { t: "連接粉專", auto: (s) => s.fbConnected, b: (p, s) => `<ol><li>回到「Messenger API 設定」→ 粉專那一列按「產生」→ 勾「我了解」→ 複製（EAA 開頭），貼到下面。</li><li>粉專名稱底下那串數字是粉專編號，只有一個粉專的話可以不填。</li></ol>
+    ${s.fbConnected ? `<p><span class="chip on">已連接 ${esc(s.fbPageName)}</span></p>` : ""}
+    <label class="f">粉專權杖</label><input type="password" id="wzFbTok" placeholder="EAA…" autocomplete="off">
+    <label class="f">粉專編號（可留空）</label><input type="text" id="wzFbId" inputmode="numeric" placeholder="可留空" autocomplete="off">
+    <div style="height:8px"></div><button class="btn pri" data-wz-act="fbtok">連接粉專</button>
+    <div class="tip">連上後顯示的是你的個人名字，代表貼到個人權杖了，請回到第 1 步用「產生」重新拿。</div>` },
+  fb_sec: { t: "貼上 Meta 應用程式密鑰", auto: (s) => s.hasAppSecret, b: (p, s) => `<ol><li>左邊「應用程式設定 → 基本資料」→「應用程式密鑰」→「顯示」（可能要輸入 FB 密碼）→ 複製，貼到下面。</li></ol>
+    <label class="f">Meta 應用程式密鑰${s.hasAppSecret ? "　✅" : ""}</label><input type="password" id="wzSec" placeholder="${s.hasAppSecret ? "已設定" : "貼上密鑰"}" autocomplete="off">
+    <div style="height:8px"></div><button class="btn pri" data-wz-act="sec">儲存密鑰</button>` },
+  publish: { t: "發佈應用程式", b: (p) => `<p class="muted" style="margin-top:0">沒發佈的話，只有你自己留言會有反應。</p><ol><li>左邊「應用程式設定 → 基本資料」：隱私政策網址、用戶資料刪除網址都貼下面這個；類別選最接近的（例如「商業和網頁」）→ 儲存變更。</li><li>左邊「發佈」→ 把標紅的項目照畫面完成 →「發佈」。</li>${p !== "fb" ? `<li>「使用案例 → Instagram → 權限和功能」：確認 <b>instagram_business_basic</b>、<b>instagram_business_manage_messages</b>、<b>instagram_business_manage_comments</b> 都已加入。</li>` : ""}</ol>
+    ${wzCopy("隱私政策網址", state.settings.privacyUrl)}${WZ_BIZ}` },
+  first: { t: "建立第一條自動回覆並測試", b: (p) => `<ol><li>按下面「新增自動回覆」，選貼文、填關鍵字和要送的內容，儲存。</li><li>用<b>另一個帳號</b>${p === "fb" ? "（不是粉專管理員的 FB 帳號）" : "（朋友或自己的小帳）"}在那篇貼文留言關鍵字。</li><li>10 秒內會看到公開回覆，那個帳號也會收到私訊（可能在「訊息請求」裡）。</li><li>到「紀錄」看得到那個帳號，就全部完成了。</li></ol>
+    <div style="height:10px"></div><button class="btn pri" data-wz-act="newrule">新增自動回覆</button>` },
+};
+const WZ_ORDER = {
+  ig: ["ig_msg", "app", "ig_tok", "ig_hook", "ig_sec", "publish", "first"],
+  fb: ["app", "fb_case", "fb_hook", "fb_perm", "fb_tok", "fb_sec", "publish", "first"],
+  both: ["ig_msg", "app", "ig_tok", "ig_hook", "ig_sec", "fb_case", "fb_hook", "fb_perm", "fb_tok", "publish", "first"],
+};
+let wzOpen = null, wzReturn = false;
+const wzState = () => state.settings.wizard || (state.settings.wizard = {});
+const wzDone = (k) => { const st = WZ_STEPS[k]; return !!(st.auto ? st.auto(state.settings) : wzState().done?.[k]); };
+async function wzSave(patch) {
+  const w = { ...wzState(), ...patch };
+  state.settings.wizard = (await api("/wizard", { method: "POST", body: w })).wizard;
+}
+function openWizard() { wzOpen = null; $("#wizard").style.display = "block"; document.body.style.overflow = "hidden"; renderWizard(); }
+function closeWizard() { $("#wizard").style.display = "none"; document.body.style.overflow = ""; if (!wzState().closed) wzSave({ closed: true }).catch(() => {}); render(); }
+$("#wzBack").onclick = closeWizard;
+function renderWizard() {
+  const w = wzState(), p = w.platform, s = state.settings, el = $("#wzBody");
+  let html = `<div class="card"><b>你要接哪一個？</b><div class="muted">之後想再加另一個，回來這裡改選就好。</div><div style="height:10px"></div>
+    <div class="seg">${[["ig", "只接 IG"], ["fb", "只接 FB 粉專"], ["both", "兩個都接"]].map(([k, t]) => `<button data-wz-plat="${k}" class="${p === k ? "act" : ""}">${t}</button>`).join("")}</div></div>`;
+  if (p) {
+    const order = WZ_ORDER[p], done = order.filter(wzDone).length, cur = order.find((k) => !wzDone(k));
+    const open = wzOpen ?? cur;
+    html += `<div class="row muted"><span class="grow">完成 ${done} / ${order.length} 步</span>${cur ? "" : "🎉 全部完成"}</div><div class="prog"><i style="width:${(done / order.length) * 100}%"></i></div>`;
+    html += order.map((k, i) => {
+      const st = WZ_STEPS[k], ok = wzDone(k);
+      return `<div class="wz ${ok ? "ok" : ""} ${k === cur ? "cur" : ""} ${k === open ? "open" : ""}">
+        <div class="wz-h" data-wz-open="${k}"><span class="wz-n">${ok ? "✓" : i + 1}</span><b>${st.t}</b></div>
+        <div class="wz-b">${st.b(p, s)}${st.auto ? "" : `<div style="height:12px"></div>${ok ? `<button class="btn sm ghost" data-wz-undo="${k}">還沒完成</button>` : `<button class="btn" data-wz-done="${k}">這步完成了</button>`}`}</div></div>`;
+    }).join("");
+    html += `<div class="tip">卡住了？把畫面截圖傳給你的 AI，告訴它「我在設定精靈第幾步卡住了」，或照說明書的常見問題處理。</div>`;
+  }
+  el.innerHTML = html;
+  el.querySelectorAll("[data-wz-plat]").forEach((b) => (b.onclick = async () => { wzOpen = null; await wzSave({ platform: b.dataset.wzPlat }); renderWizard(); }));
+  el.querySelectorAll("[data-wz-open]").forEach((b) => (b.onclick = () => { wzOpen = wzOpen === b.dataset.wzOpen ? "" : b.dataset.wzOpen; renderWizard(); }));
+  el.querySelectorAll("[data-wz-done]").forEach((b) => (b.onclick = async () => { wzOpen = null; await wzSave({ done: { ...(wzState().done || {}), [b.dataset.wzDone]: 1 } }); renderWizard(); el.querySelector(".wz.cur")?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  el.querySelectorAll("[data-wz-undo]").forEach((b) => (b.onclick = async () => { const d = { ...(wzState().done || {}) }; delete d[b.dataset.wzUndo]; await wzSave({ done: d }); renderWizard(); }));
+  el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = () => copyText(b.dataset.copy)));
+  el.querySelectorAll("[data-wz-act]").forEach((b) => (b.onclick = () => wzAct(b.dataset.wzAct, b)));
+}
+async function wzRefresh() { const w = wzState(); state = await api("/state"); state.settings.wizard = { ...w, ...state.settings.wizard }; wzOpen = null; renderWizard(); }
+async function wzAct(a, b) {
+  b.disabled = true;
+  try {
+    if (a === "igtok") {
+      const token = $("#wzTok").value.trim(); if (!token) throw new Error("請先貼上權杖");
+      const r = await api("/settings", { method: "POST", body: { token } });
+      toast(r.account?.subscribed ? `已連接 @${r.account.username}` : `已連接，但訂閱通知失敗：${r.account?.subErr}`, 4000);
+    } else if (a === "resub") { await api("/resubscribe", { method: "POST" }); toast("已重新訂閱"); }
+    else if (a === "sec") {
+      const appSecret = $("#wzSec")?.value.trim() || "", igAppSecret = $("#wzIgSec")?.value.trim() || "";
+      if (!appSecret && !igAppSecret) throw new Error("請先貼上密鑰");
+      await api("/settings", { method: "POST", body: { appSecret, igAppSecret } }); toast("已儲存");
+    } else if (a === "fbtok") {
+      const r = await api("/fb-connect", { method: "POST", body: { token: $("#wzFbTok").value.trim(), pageId: $("#wzFbId").value.trim() } });
+      toast(r.page?.subscribed ? `已連接 ${r.page.name}` : `已連接，但訂閱通知失敗：${r.page?.subErr}`, 5000); mediaBy.fb = null;
+    } else if (a === "newrule") {
+      if (!state.settings.connected && !state.settings.fbConnected) throw new Error("請先完成前面連接帳號的步驟");
+      $("#wizard").style.display = "none"; wzReturn = true; tab = "rules"; render(); openEditor(); return;
+    }
+    await wzRefresh();
+  } catch (e) { toast(e.message, 5000); }
+  b.disabled = false;
+}
+
+// Clipboard API is blocked in some embedded browsers — fall back to a hidden textarea.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return toast("已複製"); } catch {}
+  const t = document.createElement("textarea");
+  t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  t.remove();
+  toast(ok ? "已複製" : "無法自動複製，請長按或拖曳選取文字複製");
+}
+
+boot();
+</script>
+</body>
+</html>
