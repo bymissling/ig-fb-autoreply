@@ -596,7 +596,7 @@ function renderWizard() {
         <div class="wz-h" data-wz-open="${k}"><span class="wz-n">${ok ? "✓" : i + 1}</span><b>${st.t}</b></div>
         <div class="wz-b">${st.b(p, s)}${st.auto ? "" : `<div style="height:12px"></div>${ok ? `<button class="btn sm ghost" data-wz-undo="${k}">還沒完成</button>` : `<button class="btn" data-wz-done="${k}">這步完成了</button>`}`}</div></div>`;
     }).join("");
-    html += `<div class="tip">卡住了？把畫面截圖傳給你的 AI，告訴它「我在設定精靈第幾步卡住了」，或照說明書的常見問題處理。</div>`;
+    html += `<div class="tip">卡住了？先看這一步的黃色提示，再看說明書的常見問題。後台「紀錄」有紅字時，會寫出原因。</div>`;
   }
   el.innerHTML = html;
   el.querySelectorAll("[data-wz-plat]").forEach((b) => (b.onclick = async () => { wzOpen = null; await wzSave({ platform: b.dataset.wzPlat }); renderWizard(); }));
