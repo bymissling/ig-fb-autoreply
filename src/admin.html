@@ -565,8 +565,7 @@ const WZ_STEPS = {
   fb_sec: { t: "貼上 Meta 應用程式密鑰", auto: (s) => s.hasAppSecret, b: (p, s) => `<ol><li>左邊「應用程式設定 → 基本資料」→「應用程式密鑰」→「顯示」（可能要輸入 FB 密碼）→ 複製，貼到下面。</li></ol>
     <label class="f">Meta 應用程式密鑰${s.hasAppSecret ? "　✅" : ""}</label><input type="password" id="wzSec" placeholder="${s.hasAppSecret ? "已設定" : "貼上密鑰"}" autocomplete="off">
     <div style="height:8px"></div><button class="btn pri" data-wz-act="sec">儲存密鑰</button>` },
-  publish: { t: "發佈應用程式", b: (p) => `${WZ_BIZ}<p class="muted" style="margin-top:0">沒發佈的話，只有你自己留言會有反應。</p><ol><li>左邊「應用程式設定 → 基本資料」：隱私政策網址、用戶資料刪除網址都貼下面這個；類別選最接近的（例如「商業和網頁」）→ 儲存變更。</li><li>左邊「發佈」→ 把標紅的項目照畫面完成 →「發佈」。</li>${p !== "fb" ? `<li>「使用案例 → Instagram → 權限和功能」：確認 <b>instagram_business_basic</b>、<b>instagram_business_manage_messages</b>、<b>instagram_business_manage_comments</b> 都已加入。</li>` : ""}</ol>
-    ${wzCopy("隱私政策網址", state.settings.privacyUrl)}` },
+  publish: { t: "發佈應用程式", b: (p) => `${WZ_BIZ}<p style="margin:0">這一步用<b>電腦</b>做。<b>沒發佈的話，只有你自己留言會有反應</b>，粉絲留言不會收到私訊。</p><p style="margin:14px 0 4px"><b>A. 填基本資料（應用程式基本資料頁）</b></p><ol><li>點這個連結打開：${appLink("settings/basic/", "應用程式基本資料頁")}。</li><li>切回這個後台，點下面灰色框右邊的「複製」，複製隱私政策網址：${wzCopy("隱私政策網址", state.settings.privacyUrl)}</li><li>切到應用程式基本資料頁，找到「隱私政策網址」格子，貼上。</li><li>找到「用戶資料刪除」那一格，貼上同一個網址。</li><li>「類別」點開，選「商業和網頁」。</li><li>拉到頁面最下面，點「儲存變更」。</li></ol><p style="margin:14px 0 4px"><b>B. 發佈</b></p><ol start="7"><li>在 Meta 畫面最左邊的選單，點「發佈」。</li><li>頁面上如果有標紅色的項目，照畫面上的說明一項一項完成。</li><li>都完成後，點「發佈」。</li></ol>` },
   first: { t: "建立第一條自動回覆並測試", b: (p) => `<ol><li>按下面「新增自動回覆」，選貼文、填關鍵字和要送的內容，儲存。</li><li>用<b>另一個帳號</b>${p === "fb" ? "（不是粉專管理員的 FB 帳號）" : "（朋友或自己的小帳）"}在那篇貼文留言關鍵字。</li><li>10 秒內會看到公開回覆，那個帳號也會收到私訊（可能在「訊息請求」裡）。</li><li>到「紀錄」看得到那個帳號，就全部完成了。</li></ol>
     <div style="height:10px"></div><button class="btn pri" data-wz-act="newrule">新增自動回覆</button>` },
 };
