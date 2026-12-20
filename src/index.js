@@ -713,7 +713,7 @@ async function adminApi(req, env, url, origin) {
     return json({ ok: true, account, settings: publicSettings(await st.getSettings(), origin) });
   }
   if (path === "/wizard" && req.method === "POST") {
-    const w = { platform: ["ig", "fb", "both"].includes(body.platform) ? body.platform : null, done: {}, closed: !!body.closed };
+    const w = { platform: ["ig", "fb", "both"].includes(body.platform) ? body.platform : null, done: {}, closed: !!body.closed, appId: /^\d{6,20}$/.test(String(body.appId || "").trim()) ? String(body.appId).trim() : null };
     for (const [k, v] of Object.entries(body.done || {})) if (/^[a-z0-9_]{1,12}$/.test(k) && v) w.done[k] = 1;
     await st.setSettings({ wizard: JSON.stringify(w) });
     return json({ ok: true, wizard: w });
