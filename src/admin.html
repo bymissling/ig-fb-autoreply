@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>IG 自動回覆後台</title>
 <style>
-:root{--bg:#FBF7F2;--card:#fff;--ink:#3B2F26;--sub:#8A7566;--line:#EADFD3;--acc:#C26A4A;--acc2:#F3E9DE;--ok:#6E8F5E;--warn:#B7832F;--err:#B4513C;--r:18px}
+:root{--bg:#F4F6F8;--card:#fff;--ink:#26313D;--sub:#6B7785;--line:#DCE3EA;--acc:#4A6FA5;--acc2:#E4EBF4;--ok:#6E8F5E;--warn:#B7832F;--err:#B4513C;--r:18px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -31,7 +31,7 @@ a.btn{color:inherit;text-decoration:none}
 .chip.off{background:#eee;color:#999}
 .chip.pf{height:20px;padding:0 7px;font-size:11px;margin-right:6px;vertical-align:2px;background:#f3e6ee;color:#a0457a}
 .chip.pf.fb{background:#e7eefb;color:#1d5fbf}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#fffdf9;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fbfcfd;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabs button{flex:1;max-width:220px;height:58px;border:0;background:none;color:var(--sub);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
 .tabs button.act{color:var(--acc);font-weight:600}
 .tabs svg{width:22px;height:22px}
@@ -69,11 +69,11 @@ textarea{min-height:96px;resize:vertical}
 .sheet .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .sheet-bar{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 0;z-index:2;border-bottom:1px solid var(--line);margin-bottom:8px}
 .sheet-bar h2{flex:1;font-size:17px;margin:0;text-align:center}
-.foot{position:fixed;left:0;right:0;bottom:0;background:#fffdf9;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:12}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fbfcfd;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:12}
 .foot .btn{flex:1;max-width:360px}
 .jr .t{color:var(--sub);font-size:12px;white-space:nowrap}
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.st{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;background:#f1ece6;color:#b3a89f}
+.st{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;background:#eceff3;color:#9aa4b0}
 .st.ok{background:#e3f1e6;color:var(--ok)}
 .jr .muted+.muted{margin-top:6px}
 .er{margin-top:8px;font-size:13px;color:var(--err)}
@@ -81,7 +81,7 @@ textarea{min-height:96px;resize:vertical}
 .jr .more{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
 .jr.open .more{display:block}
 .jr.open .hint{display:none}
-.hint{margin-top:8px;font-size:12px;color:#b3a89f}
+.hint{margin-top:8px;font-size:12px;color:#9aa4b0}
 .dl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;color:var(--sub)}
 .dl.bad{color:var(--err)}
 .ev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -93,7 +93,7 @@ textarea{min-height:96px;resize:vertical}
 .copy code{flex:1}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;display:none;max-width:90vw;text-align:center}
 .empty{text-align:center;padding:40px 10px;color:var(--sub)}
-.preview{background:#efeae3;border-radius:14px;padding:12px;margin-top:8px}
+.preview{background:#e9edf2;border-radius:14px;padding:12px;margin-top:8px}
 .bubble{background:#fff;border-radius:16px;padding:10px 12px;white-space:pre-wrap;font-size:14px;max-width:90%}
 .pbtn{display:flex;align-items:center;justify-content:center;background:#fff;border-top:1px solid var(--line);border-radius:0 0 16px 16px;margin-top:-6px;max-width:90%;padding:10px;font-size:14px;color:#3b6fd8;line-height:1}
 .wz{border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-bottom:10px;overflow:hidden}
