@@ -460,9 +460,9 @@ function renderSettings() {
   <div class="card">
     <h3 style="margin:0 0 6px;font-size:15px">IG 帳號（選用）</h3>
     ${s.connected ? `<div class="row"><img class="avatar" src="${esc(s.profilePic || "")}" alt=""><div class="grow"><b>@${esc(s.igUsername)}</b><div class="muted">${s.unified ? "權杖永不過期" : `權杖更新：${d(s.tokenRefreshedAt || s.tokenSavedAt)}（每週自動延長）`}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted">還沒連接</p>`}
-    <label class="f">${s.connected ? "換一組" : "貼上"}存取權杖（Meta 後台 Instagram 那頁「產生存取權杖」那串，IGAA 開頭）</label>
+    <label class="f">${s.connected ? "換一組" : "貼上"}存取權杖（Meta 後台 Instagram 那頁「產生權杖」那串）</label>
     <input type="password" id="tok" placeholder="IGAA…" autocomplete="off">
-    <label class="f">IG 帳號編號（可留空）</label>
+    <label class="f">IG 帳號編號（Meta 產生權杖時，帳號名稱底下那串數字）</label>
     <input type="text" id="igid" inputmode="numeric" placeholder="${esc(s.igUserId || "1784…")}" autocomplete="off">
     <div style="height:8px"></div>
     <div class="row"><button class="btn pri" id="saveTok">連接</button>${s.connected ? `<button class="btn sm" id="resub">重新訂閱通知</button>${s.unified ? "" : `<button class="btn sm" id="refTok">立即延長權杖</button>`}` : ""}</div>
@@ -535,10 +535,11 @@ const wzCopy = (label, v) => `<label class="f">${label}</label><div class="copy"
 const WZ_STEPS = {
   ig_msg: { t: "手機 IG 打開「允許存取訊息」", b: () => `<ol><li>手機打開 IG → 個人檔案 → 右上「☰」。</li><li>「訊息和限時動態回覆」→「訊息控制項」→ 打開「允許存取訊息」。</li><li>順便確認帳號是<b>公開</b>的<b>專業帳號</b>（創作者或商家）。</li></ol>` },
   app: { t: "建立 Meta 應用程式", b: (p) => `<ol><li>打開 ${wzLink("https://developers.facebook.com/apps", "Meta 開發者後台")}，用你的 Facebook 帳號登入。</li><li>按「建立應用程式」，名稱隨意，例如「我的自動回覆」。</li><li>使用案例選「${p === "fb" ? "透過 Messenger 與顧客互動" : "管理 Instagram 的訊息和內容"}」。</li><li>一路按下一步，直到建立完成。</li></ol>${WZ_BIZ}` },
-  ig_tok: { t: "連接 IG 帳號", auto: (s) => s.connected, b: (p, s) => `<ol><li>應用程式首頁 →「使用案例」→ Instagram 那格按「自訂」→「使用 Instagram 登入的 API 設定」。</li><li>「產生存取權杖」→「新增帳號」→ 登入你的 IG，全部允許。</li><li>帳號旁按「產生權杖」→ 勾「我了解」→ 複製那串 IGAA 開頭的文字，貼到下面。</li></ol>
-    <div class="tip">出現「帳號沒有這個 App 的角色」：左邊「應用程式角色 → 角色」，把你的 IG 帳號加為「Instagram 測試人員」；再到 IG「設定 → 應用程式和網站 → 測試人員邀請」按接受，回來重新「新增帳號」。</div>
+  ig_tok: { t: "連接 IG 帳號", auto: (s) => s.connected, b: (p, s) => `<ol><li>Meta 應用程式首頁 → 自訂「管理 Instagram 的訊息和內容」→ 分頁「API setup with Unified login」。</li><li>「1. 設定應用程式」：按「建立新設定」→「從範本建立」（內容不用改；下面的重新導向網址不用填）。</li><li>左邊「應用程式角色 → 角色」→「新增人員」→ 先選最下面「Instagram 測試人員」→ 輸入你的 IG 帳號名稱 → 從選單點選 →「新增」。</li><li><b>用電腦</b>打開 ${wzLink("https://www.instagram.com/accounts/manage_access/", "IG 應用程式和網站")} → 分頁「測試員邀請」→ 按「接受」（手機版沒有這個分頁）。</li><li>回到 Meta 那頁<b>重新整理</b>，「2. 產生存取權杖」底下出現你的 IG 後，按「產生權杖」→「使用 Instagram 帳號繼續」→ 登入 →「繼續」→「儲存」。</li><li>視窗關掉後再按一次「產生權杖」→ 勾「我瞭解」→ 複製那串 EAA 開頭的權杖，貼到下面「IG 權杖」；帳號名稱底下那串藍色數字貼到「IG 帳號編號」→ 按「連接」。</li></ol>
+    <div class="tip">權杖只會顯示一次，先貼到這裡再按 Meta 的「完成」。<br>加測試人員出現「Invalid id」：這個 IG 還沒連到你的 Facebook，到 IG「設定和動態 → Meta 帳號 → 管理帳號 → 新增個人檔案和裝置」加入你的 Facebook。</div>
     ${s.connected ? `<p><span class="chip on">已連接 @${esc(s.igUsername)}</span></p>` : ""}
-    <label class="f">IG 權杖</label><input type="password" id="wzTok" placeholder="IGAA…" autocomplete="off">
+    <label class="f">IG 權杖</label><input type="password" id="wzTok" placeholder="EAA…" autocomplete="off">
+    <label class="f">IG 帳號編號</label><input type="text" id="wzIgId" inputmode="numeric" placeholder="1784…" autocomplete="off">
     <div style="height:8px"></div><button class="btn pri" data-wz-act="igtok">連接</button>` },
   ig_hook: { t: "設定 IG 通知", auto: (s) => s.webhookVerifiedAt, b: () => `<ol><li>回到 Meta 同一頁，找到「設定 Webhooks」。</li><li>把下面兩個複製貼上 →「驗證並儲存」。</li><li>下方欄位清單，把 <b>comments</b>、<b>messages</b>、<b>messaging_postbacks</b> 三個都打開。</li><li>回來按「重新訂閱通知」。</li></ol>
     ${wzCopy("回呼網址", state.settings.callbackUrl)}${wzCopy("驗證權杖", state.settings.verifyToken)}
@@ -612,7 +613,7 @@ async function wzAct(a, b) {
   try {
     if (a === "igtok") {
       const token = $("#wzTok").value.trim(); if (!token) throw new Error("請先貼上權杖");
-      const r = await api("/settings", { method: "POST", body: { token } });
+      const r = await api("/settings", { method: "POST", body: { token, igUserId: ($("#wzIgId")?.value || "").trim() } });
       toast(r.account?.subscribed ? `已連接 @${r.account.username}` : `已連接，但訂閱通知失敗：${r.account?.subErr}`, 4000);
     } else if (a === "resub") { await api("/resubscribe", { method: "POST" }); toast("已重新訂閱"); }
     else if (a === "sec") {
