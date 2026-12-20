@@ -474,7 +474,7 @@ function renderSettings() {
   </div>
   <div class="card" id="fbCard">
     <h3 style="margin:0 0 6px;font-size:15px">Facebook 粉專（選用）</h3>
-    ${s.fbConnected ? `<div class="row"><img class="avatar" src="${esc(s.fbPic || "")}" alt="" onerror="this.style.visibility='hidden'"><div class="grow"><b>${esc(s.fbPageName)}</b><div class="muted">粉專編號 ${esc(s.fbPageId)}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted" style="margin:0">要讓 FB 粉專自動回覆時才需要。照「FB 粉專設定說明書」取得粉專權杖後貼在這裡。</p>`}
+    ${s.fbConnected ? `<div class="row"><img class="avatar" src="${esc(s.fbPic || "")}" alt="" onerror="this.style.visibility='hidden'"><div class="grow"><b>${esc(s.fbPageName)}</b><div class="muted">粉專編號 ${esc(s.fbPageId)}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted" style="margin:0">要讓 FB 粉專自動回覆時才需要。照「設定精靈」取得粉專權杖後貼在這裡。</p>`}
     <label class="f">粉專權杖（Meta 後台「Messenger API 設定」粉專那列按「產生」，EAA 開頭）</label>
     <input type="password" id="fbtok" placeholder="EAA…" autocomplete="off">
     <label class="f">粉專編號（只有一個粉專可留空）</label>
