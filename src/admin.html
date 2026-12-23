@@ -433,7 +433,7 @@ async function renderLog() {
       const clicks = [...new Set(g.ev.filter((e) => e.type === "click").map((e) => e.detail).filter(Boolean))];
       const detail = [...g.ev].sort((a, b) => a.ts - b.ts).map((e) => `<div class="dl ${e.type === "error" ? "bad" : ""}"><span>${LBL[e.type] || e.type}${e.detail ? "｜" + esc(e.detail) : ""}</span><span class="t">${fmtS(e.ts)}</span></div>`).join("");
       const steps = [["留言", has("comment_match")], ["私訊", has("opening_dm") || has("follow_ask") || has("link_sent") || has("ended_sent")]];
-      if (r.followGate?.enabled) steps.push(["追蹤", has("link_sent")]);
+      if (r.followGate?.enabled) steps.push([r.platform === "fb" ? "提醒追蹤" : "追蹤", has("link_sent")]);
       steps.push(["連結", has("link_sent")], ["點擊", clicks.length > 0]);
       if (has("ended_sent") && !has("link_sent")) steps.splice(1, steps.length, ["私訊：活動已結束", true]);
       const errs = g.ev.filter((e) => e.type === "error");
