@@ -591,7 +591,7 @@ $("#wzBack").onclick = closeWizard;
 function renderWizard() {
   const w = wzState(), p = w.platform, s = state.settings, el = $("#wzBody");
   let html = `<div class="card"><b>你要接哪一個？</b><div class="muted">之後想再加另一個，回來這裡改選就好。</div><div style="height:10px"></div>
-    <div class="seg">${[["ig", "只接 IG"], ["fb", "只接 FB 粉專"], ["both", "兩個都接"]].map(([k, t]) => `<button data-wz-plat="${k}" class="${p === k ? "act" : ""}">${t}</button>`).join("")}</div>${p === "both" ? `<div class="muted" style="margin-top:8px">建議先接 IG，再接 FB，比較簡單：接 IG 時做好的設定，接 FB 可以直接用，不用再做一次。下面已經照這個順序排好，從第 1 步往下做就好。</div>` : ""}</div>`;
+    <div class="seg">${[["ig", "只接 IG"], ["fb", "只接 FB 粉專"], ["both", "兩個都接"]].map(([k, t]) => `<button data-wz-plat="${k}" class="${p === k ? "act" : ""}">${t}</button>`).join("")}</div><div class="muted" style="margin-top:8px">兩個都要接的話，建議先接 IG，再接 FB，比較簡單：接 IG 時做好的設定，接 FB 可以直接用，不用再做一次。選「兩個都接」，步驟就會照這個順序排好。</div></div>`;
   if (p) {
     const order = WZ_ORDER[p], done = order.filter(wzDone).length, cur = order.find((k) => !wzDone(k));
     const open = wzOpen ?? cur;
