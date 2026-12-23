@@ -479,7 +479,7 @@ function renderSettings() {
     <label class="f">粉專權杖（Meta 後台「Messenger API 設定」粉專那列按「產生」，EAA 開頭）</label>
     <input type="password" id="fbtok" placeholder="EAA…" autocomplete="off">
     <label class="f">粉專編號（只有一個粉專可留空）</label>
-    <input type="text" id="fbid" inputmode="numeric" placeholder="${esc(s.fbPageId || "可留空")}" autocomplete="off">
+    <input type="text" id="fbid" inputmode="numeric" placeholder="例：103000000000000" value="${esc(s.fbPageId || "")}" autocomplete="off">
     <div style="height:8px"></div>
     <div class="row"><button class="btn pri" id="fbConnect">${s.fbConnected ? "重新連接" : "連接粉專"}</button>${s.fbConnected ? `<button class="btn sm ghost" id="fbOff">中斷連接</button>` : ""}</div>
   </div>

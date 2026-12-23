@@ -659,12 +659,13 @@ async function connectPage(env, st, userToken, pageId) {
     return d;
   };
   let page;
+  pageId = pageId || s.fbPageId || "";
   if (userToken) {
     // A Page token pasted directly: /me is the Page itself, no extra permission needed
     const me = await get("/me?fields=id,name&metadata=1").catch(() => null);
     if (me && me.metadata?.type === "page" && (!pageId || me.id === pageId)) {
       const acct = await get(`/${me.id}?fields=access_token`).catch(() => null);
-      if (!acct?.access_token) page = { id: me.id, name: me.name, access_token: userToken };
+      page = { id: me.id, name: me.name, access_token: acct?.access_token || userToken };
     }
     if (!page && pageId && !me) page = { id: pageId, name: s.fbPageName || "粉專", access_token: userToken };
     if (page) page.picture = await get(`/${page.id}/picture?redirect=0`).then((d) => ({ data: d.data })).catch(() => null);
