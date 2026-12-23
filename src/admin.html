@@ -429,7 +429,7 @@ async function renderLog() {
     const fmt = (ts) => new Date(ts).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
     const cards = [...groups.values()].map((g) => {
       const r = rules[g.rule] || {}, has = (t) => g.ev.some((e) => e.type === t);
-      const cm = g.ev.filter((e) => e.type === "comment_match").map((e) => String(e.detail || "").split("｜").pop());
+      const cm = g.ev.filter((e) => e.type === "comment_match").map((e) => { const p = String(e.detail || "").split("｜").filter((x) => x && !/^#/.test(x) && !/^Meta 送達/.test(x)); return p.pop() || ""; }).filter(Boolean);
       const clicks = [...new Set(g.ev.filter((e) => e.type === "click").map((e) => e.detail).filter(Boolean))];
       const detail = [...g.ev].sort((a, b) => a.ts - b.ts).map((e) => `<div class="dl ${e.type === "error" ? "bad" : ""}"><span>${LBL[e.type] || e.type}${e.detail ? "｜" + esc(e.detail) : ""}</span><span class="t">${fmtS(e.ts)}</span></div>`).join("");
       const steps = [["留言", has("comment_match")], ["私訊", has("opening_dm") || has("follow_ask") || has("link_sent") || has("ended_sent")]];
