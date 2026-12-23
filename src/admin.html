@@ -464,7 +464,7 @@ function renderSettings() {
     <label class="f">${s.connected ? "換一組" : "貼上"}存取權杖（Meta 後台 Instagram 那頁「產生權杖」那串）</label>
     <input type="password" id="tok" placeholder="IGAA…" autocomplete="off">
     <label class="f">IG 帳號編號（Meta「已產生權杖」視窗裡，你的IG帳號名稱底下那串藍色數字）</label>
-    <input type="text" id="igid" inputmode="numeric" placeholder="${esc(s.igUserId || "1784…")}" autocomplete="off">
+    <input type="text" id="igid" inputmode="numeric" placeholder="例：17841400000000000" autocomplete="off">
     <div style="height:8px"></div>
     <div class="row"><button class="btn pri" id="saveTok">連接</button>${s.connected ? `<button class="btn sm" id="resub">重新訂閱通知</button>${s.unified ? "" : `<button class="btn sm" id="refTok">立即延長權杖</button>`}` : ""}</div>
   </div>
@@ -479,7 +479,7 @@ function renderSettings() {
     <label class="f">粉專權杖（Meta 後台「Messenger API 設定」粉專那列按「產生」，EAA 開頭）</label>
     <input type="password" id="fbtok" placeholder="EAA…" autocomplete="off">
     <label class="f">粉專編號（只有一個粉專可留空）</label>
-    <input type="text" id="fbid" inputmode="numeric" placeholder="例：103000000000000" value="${esc(s.fbPageId || "")}" autocomplete="off">
+    <input type="text" id="fbid" inputmode="numeric" placeholder="例：103000000000000" autocomplete="off">
     <div style="height:8px"></div>
     <div class="row"><button class="btn pri" id="fbConnect">${s.fbConnected ? "重新連接" : "連接粉專"}</button>${s.fbConnected ? `<button class="btn sm ghost" id="fbOff">中斷連接</button>` : ""}</div>
   </div>
