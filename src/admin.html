@@ -132,7 +132,7 @@ input,select,textarea{font-size:16px!important}
 <div id="app" hidden>
   <div class="wrap">
     <header>
-      <img class="avatar" id="av" alt="">
+      <img class="avatar" id="av" alt="" onerror="this.style.visibility='hidden'">
       <h1 id="title">自動回覆</h1>
       <button class="btn sm pri" id="newBtn" data-tab-only="rules">＋ 新增</button>
     </header>
@@ -460,7 +460,7 @@ function renderSettings() {
   <div class="card row"><div class="grow"><b>設定精靈</b><div class="muted">一步一步帶你接上 IG 或 FB 粉專</div></div><button class="btn sm" onclick="openWizard()">打開</button></div>
   <div class="card">
     <h3 style="margin:0 0 6px;font-size:15px">IG 帳號（選用）</h3>
-    ${s.connected ? `<div class="row"><img class="avatar" src="${esc(s.profilePic || "")}" alt=""><div class="grow"><b>@${esc(s.igUsername)}</b><div class="muted">${s.unified ? "權杖永不過期" : `權杖更新：${d(s.tokenRefreshedAt || s.tokenSavedAt)}（每週自動延長）`}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted">還沒連接</p>`}
+    ${s.connected ? `<div class="row"><img class="avatar" src="${esc(s.profilePic || "")}" alt="" onerror="this.style.visibility='hidden'"><div class="grow"><b>@${esc(s.igUsername)}</b><div class="muted">${s.unified ? "權杖永不過期" : `權杖更新：${d(s.tokenRefreshedAt || s.tokenSavedAt)}（每週自動延長）`}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted">還沒連接</p>`}
     <label class="f">${s.connected ? "換一組" : "貼上"}存取權杖（Meta 後台 Instagram 那頁「產生權杖」那串）</label>
     <input type="password" id="tok" placeholder="IGAA…" autocomplete="off">
     <label class="f">IG 帳號編號（Meta「已產生權杖」視窗裡，你的IG帳號名稱底下那串藍色數字）</label>

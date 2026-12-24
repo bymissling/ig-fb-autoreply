@@ -696,6 +696,10 @@ async function adminApi(req, env, url, origin) {
 
   if (path === "/state" && req.method === "GET") {
     const s = await ensureVerifyToken(st);
+    // IG 大頭貼網址幾天後會失效：超過 6 小時就重新抓一次
+    if (s.token && Date.now() - (Number(s.profilePicAt) || 0) > 6 * 3600e3) {
+      try { const me = await graph(env, s, (patch) => st.setSettings(patch)).me(); const pic = me.profile_picture_url || null; await st.setSettings({ profilePic: pic, profilePicAt: Date.now() }); s.profilePic = pic; } catch { await st.setSettings({ profilePicAt: Date.now() }).catch(() => {}); }
+    }
     if (s.origin !== origin) await st.setSettings({ origin }); // 排程補送時要用的網址
     const [rules, stats] = await Promise.all([st.listRules(), st.stats()]);
     return json({ settings: publicSettings(s, origin), rules: rules.map((r) => ({ ...r, stats: stats[r.id] || {} })) });
