@@ -270,7 +270,7 @@ $("#edCancel").onclick = closeEditor;
 
 const sw = (path, on) => `<label class="switch"><input type="checkbox" ${on ? "checked" : ""} data-sw="${path}"><span></span></label>`;
 const seg = (path, val, opts) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" data-seg="${path}" data-v="${v}" class="${val === v ? "act" : ""}">${l}</button>`).join("")}</div>`;
-const ta = (path, val, max) => `<textarea data-in="${path}" maxlength="${max}">${esc(val)}</textarea><div class="count"><span data-cnt="${path}">${(val || "").length}</span> / ${max}</div>`;
+const ta = (path, val, max) => `<textarea data-in="${path}" maxlength="${max}">${esc(val)}</textarea><div class="count"><span data-cnt="${path}">${(val || "").length}</span> / ${max}（IG／FB 規定最多 ${max} 字）</div>`;
 const inp = (path, val, ph, type = "text", max = 200) => `<input type="${type}" data-in="${path}" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="${max}">`;
 
 function renderEditor() {
